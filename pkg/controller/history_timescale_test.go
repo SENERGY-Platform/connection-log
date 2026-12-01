@@ -84,7 +84,7 @@ func newTimescaleBackend(t *testing.T) (historyBackend, *pgxpool.Pool) {
 	// the pool is built the way New builds it, so the configuration path is exercised too
 	pool, err := newPostgresPool(ctx, configuration.Config{
 		PostgresHost: host,
-		PostgresPort: int64(port.Int()),
+		PostgresPort: int64(port.Num()),
 		PostgresUser: "postgres",
 		PostgresPw:   "pw",
 		PostgresDb:   "connectionlog",
