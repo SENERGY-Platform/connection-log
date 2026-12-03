@@ -21,11 +21,6 @@ const docTemplate = `{
     "paths": {
         "/current/devices/{id}": {
             "get": {
-                "security": [
-                    {
-                        "Bearer": []
-                    }
-                ],
                 "description": "Get the current state of a device.",
                 "produces": [
                     "application/json"
@@ -68,16 +63,16 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
-                }
-            }
-        },
-        "/current/gateways/{id}": {
-            "get": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/current/gateways/{id}": {
+            "get": {
                 "description": "Get the current state of a gateway.",
                 "produces": [
                     "application/json"
@@ -120,16 +115,16 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
-                }
-            }
-        },
-        "/current/gateways/{id}/health": {
-            "get": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/current/gateways/{id}/health": {
+            "get": {
                 "description": "Get the latest health report of a gateway. The report is marked stale if it was received longer ago than the configured stale age.",
                 "produces": [
                     "application/json"
@@ -178,16 +173,16 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
-                }
-            }
-        },
-        "/current/query/health": {
-            "post": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/current/query/health": {
+            "post": {
                 "description": "Query the latest health reports for multiple gateway IDs. If no IDs are provided, all accessible gateways are queried. Gateways the caller may not access are omitted, as are gateways without a report. The result is sorted by gateway ID.",
                 "consumes": [
                     "application/json"
@@ -232,16 +227,16 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
-                }
-            }
-        },
-        "/current/query/list": {
-            "post": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/current/query/list": {
+            "post": {
                 "description": "Query current states for multiple IDs (supported: devices, gateways/hubs, device-groups, locations).",
                 "consumes": [
                     "application/json"
@@ -286,16 +281,16 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
-                }
-            }
-        },
-        "/current/query/map": {
-            "post": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/current/query/map": {
+            "post": {
                 "description": "Query current states for multiple IDs (supported: devices, gateways/hubs, device-groups, locations).",
                 "consumes": [
                     "application/json"
@@ -340,16 +335,16 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
-                }
-            }
-        },
-        "/current/query/map-original": {
-            "post": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/current/query/map-original": {
+            "post": {
                 "description": "Query current states for multiple IDs (supported: devices, gateways/hubs, device-groups, locations). If no IDs are provided, all accessible device IDs will be queried. Device-groups and locations will be resolved to their device IDs. The response maps the results back to the original request IDs.",
                 "consumes": [
                     "application/json"
@@ -397,16 +392,16 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
-                }
-            }
-        },
-        "/historical/devices/{id}": {
-            "get": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/historical/devices/{id}": {
+            "get": {
                 "description": "Get the historical states of a device.",
                 "produces": [
                     "application/json"
@@ -467,16 +462,16 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
-                }
-            }
-        },
-        "/historical/gateways/{id}": {
-            "get": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/historical/gateways/{id}": {
+            "get": {
                 "description": "Get the historical states of a gateway.",
                 "produces": [
                     "application/json"
@@ -537,16 +532,67 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
-                }
-            }
-        },
-        "/historical/query/list": {
-            "post": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
+                ]
+            }
+        },
+        "/historical/query/connection-quality": {
+            "post": {
+                "description": "Evaluate the connection history of devices within the period [since, until): number of state changes, flapping and whether outages occur only during working time. Devices the caller may not access are omitted. A device without any history entry is not omitted but returned with no_data=true. The thresholds and the timezone the working time refers to are part of the response. Without configuration that is the zone of the service, in a container mostly UTC.",
+                "consumes": [
+                    "application/json"
                 ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Historical states"
+                ],
+                "summary": "Query connection quality of devices",
+                "parameters": [
+                    {
+                        "description": "query object",
+                        "name": "query",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/model.ConnectionQualityQuery"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "connection quality",
+                        "schema": {
+                            "$ref": "#/definitions/model.ConnectionQualityResult"
+                        }
+                    },
+                    "400": {
+                        "description": "error message",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "error message",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ]
+            }
+        },
+        "/historical/query/list": {
+            "post": {
                 "description": "Query current historical states for multiple IDs (supported: devices, gateways/hubs).",
                 "consumes": [
                     "application/json"
@@ -591,16 +637,16 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
-                }
-            }
-        },
-        "/historical/query/map": {
-            "post": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/historical/query/map": {
+            "post": {
                 "description": "Query current historical states for multiple IDs (supported: devices, gateways/hubs).",
                 "consumes": [
                     "application/json"
@@ -645,16 +691,16 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
-                }
-            }
-        },
-        "/historical/query/map-original": {
-            "post": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/historical/query/map-original": {
+            "post": {
                 "description": "Query current historical states for multiple IDs (supported: devices, gateways/hubs, device-groups, locations).",
                 "consumes": [
                     "application/json"
@@ -702,16 +748,16 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
-                }
-            }
-        },
-        "/intern/state/device/check": {
-            "post": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/intern/state/device/check": {
+            "post": {
                 "consumes": [
                     "application/json"
                 ],
@@ -764,16 +810,16 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
-                }
-            }
-        },
-        "/intern/state/gateway/check": {
-            "post": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/intern/state/gateway/check": {
+            "post": {
                 "consumes": [
                     "application/json"
                 ],
@@ -826,16 +872,16 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
-                }
-            }
-        },
-        "/offline-since/devices": {
-            "post": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/offline-since/devices": {
+            "post": {
                 "description": "Query offline timestamps of devices with multiple IDs (supported: devices, device-groups, locations). If no IDs are provided, all accessible device IDs will be queried. Device-groups and locations will be resolved to their device IDs.",
                 "consumes": [
                     "application/json"
@@ -886,16 +932,16 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
-                }
-            }
-        },
-        "/state/device/check": {
-            "post": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/state/device/check": {
+            "post": {
                 "consumes": [
                     "application/json"
                 ],
@@ -948,11 +994,192 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ]
             }
         }
     },
     "definitions": {
+        "model.ConnectionQuality": {
+            "type": "object",
+            "properties": {
+                "changes": {
+                    "description": "State changes within the period. The first entry of a device without earlier entry is no change.",
+                    "type": "integer"
+                },
+                "connected_at_end": {
+                    "description": "State at the end of the period, null if unknown.",
+                    "type": "boolean"
+                },
+                "daytime_only": {
+                    "type": "boolean"
+                },
+                "daytime_outages": {
+                    "description": "Outages within working time.",
+                    "type": "integer"
+                },
+                "daytime_share": {
+                    "description": "Share of outages within working time, 0 without outages.",
+                    "type": "number"
+                },
+                "flapping": {
+                    "type": "boolean"
+                },
+                "flapping_max_changes_in_window": {
+                    "description": "Most changes found within any one window.",
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "last_change": {
+                    "description": "Time of the last change within the period, null if none.",
+                    "type": "string"
+                },
+                "no_data": {
+                    "description": "No history entry at or before the end of the period, e.g. a device that never reported. All other values are then zero.",
+                    "type": "boolean"
+                },
+                "outages": {
+                    "description": "Changes to disconnected.",
+                    "type": "integer"
+                }
+            }
+        },
+        "model.ConnectionQualityQuery": {
+            "type": "object",
+            "properties": {
+                "ids": {
+                    "description": "IDs for witch states are to be retrieved.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "since": {
+                    "description": "Start of the period, inclusive (RFC 3339).",
+                    "type": "string"
+                },
+                "until": {
+                    "description": "End of the period, exclusive (RFC 3339).",
+                    "type": "string"
+                }
+            }
+        },
+        "model.ConnectionQualityResult": {
+            "type": "object",
+            "properties": {
+                "devices": {
+                    "description": "Sorted by id; every requested device the caller may access is included.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/model.ConnectionQuality"
+                    }
+                },
+                "since": {
+                    "type": "string"
+                },
+                "thresholds": {
+                    "$ref": "#/definitions/model.ConnectionQualityThresholds"
+                },
+                "timezone": {
+                    "description": "Timezone the working time refers to. Without configuration it is the zone of the service, in a container mostly UTC.",
+                    "type": "string"
+                },
+                "until": {
+                    "type": "string"
+                }
+            }
+        },
+        "model.ConnectionQualityThresholds": {
+            "type": "object",
+            "properties": {
+                "daytime_min_outages": {
+                    "description": "Minimal number of outages for daytime_only.",
+                    "type": "integer"
+                },
+                "daytime_share": {
+                    "description": "Minimal share of outages within working time for daytime_only.",
+                    "type": "number"
+                },
+                "flap_max_changes": {
+                    "description": "Flapping means more changes than this within the window.",
+                    "type": "integer"
+                },
+                "flap_window_seconds": {
+                    "description": "Length of the flapping window.",
+                    "type": "integer"
+                },
+                "work_hours_end": {
+                    "description": "End hour of the working time, exclusive.",
+                    "type": "integer"
+                },
+                "work_hours_start": {
+                    "description": "First hour of the working time, inclusive, local to the timezone.",
+                    "type": "integer"
+                }
+            }
+        },
+        "model.Duration": {
+            "type": "integer",
+            "format": "int64",
+            "enum": [
+                -9223372036854775808,
+                9223372036854775807,
+                1,
+                1000,
+                1000000,
+                1000000000,
+                60000000000,
+                3600000000000,
+                -9223372036854775808,
+                9223372036854775807,
+                1,
+                1000,
+                1000000,
+                1000000000,
+                60000000000,
+                3600000000000,
+                -9223372036854775808,
+                9223372036854775807,
+                1,
+                1000,
+                1000000,
+                1000000000,
+                60000000000,
+                3600000000000
+            ],
+            "x-enum-varnames": [
+                "minDuration",
+                "maxDuration",
+                "Nanosecond",
+                "Microsecond",
+                "Millisecond",
+                "Second",
+                "Minute",
+                "Hour",
+                "minDuration",
+                "maxDuration",
+                "Nanosecond",
+                "Microsecond",
+                "Millisecond",
+                "Second",
+                "Minute",
+                "Hour",
+                "minDuration",
+                "maxDuration",
+                "Nanosecond",
+                "Microsecond",
+                "Millisecond",
+                "Second",
+                "Minute",
+                "Hour"
+            ]
+        },
         "model.GatewayHealth": {
             "type": "object",
             "properties": {
@@ -1074,7 +1301,32 @@ const docTemplate = `{
             }
         },
         "model.QueryHistorical": {
-            "type": "object"
+            "type": "object",
+            "properties": {
+                "ids": {
+                    "description": "IDs for witch states are to be retrieved.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "range": {
+                    "description": "Time range e.g. 24h, valid units are \"ns\", \"us\" (or \"µs\"), \"ms\", \"s\", \"m\", \"h\".",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/model.Duration"
+                        }
+                    ]
+                },
+                "since": {
+                    "description": "Timestamp in RFC 3339 format, can be combined with 'range' or 'until'.",
+                    "type": "string"
+                },
+                "until": {
+                    "description": "Timestamp in RFC 3339 format, can be combined with 'range' or 'since'.",
+                    "type": "string"
+                }
+            }
         },
         "model.QueryWithAttributeFilter": {
             "type": "object",
@@ -1155,6 +1407,13 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "origin": {
+                    "type": "string"
+                },
+                "valid_from": {
+                    "description": "ValidFrom and ValidUntil are only interpreted on the attributes of a graph, its nodes and its edges.\nThey bound the attribute to [ValidFrom, ValidUntil), nil means unbounded on that side.\nEvery other owner of attributes (devices, device types, things, ...) ignores them and does not write them.",
+                    "type": "string"
+                },
+                "valid_until": {
                     "type": "string"
                 },
                 "value": {

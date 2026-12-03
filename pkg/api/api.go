@@ -43,6 +43,7 @@ var routes = []func(ctrl *controller.Controller, dr deviceRepo.Interface) (m, p 
 	PostQueryHistoricalStatesMap,
 	PostQueryHistoricalStatesMapOriginal,
 	PostQueryHistoricalStatesList,
+	PostQueryConnectionQuality,
 	OfflineSinceDevices,
 	GetSwaggerDoc,
 }

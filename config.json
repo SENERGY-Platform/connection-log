@@ -11,6 +11,13 @@
   "GatewayHealthCollection": "gatewayhealth",
   "GatewayHealthStaleAge": "15m",
 
+  "ConnectionQualityFlapMaxChanges": 3,
+  "ConnectionQualityFlapWindow": "300s",
+  "ConnectionQualityWorkHours": "6-18",
+  "ConnectionQualityDaytimeShare": 0.9,
+  "ConnectionQualityDaytimeMinOutages": 3,
+  "ConnectionQualityTimezone": "",
+
   "ServerPort": "8080",
   "LogLevel": "CALL",
 

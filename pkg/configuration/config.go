@@ -36,6 +36,15 @@ import (
 // DefaultGatewayHealthStaleAge is three heartbeat intervals of the gateway health report.
 const DefaultGatewayHealthStaleAge = "15m"
 
+// Defaults of the connection quality evaluation; zero or empty config values mean these.
+const (
+	DefaultConnectionQualityFlapMaxChanges = 3
+	DefaultConnectionQualityFlapWindow     = "300s"
+	DefaultConnectionQualityWorkHours      = "6-18"
+	DefaultConnectionQualityDaytimeShare   = 0.9
+	DefaultConnectionQualityDaytimeMin     = 3
+)
+
 type Config struct {
 	MongoUrl               string `config:"secret"`
 	MongoUser              string
@@ -50,6 +59,18 @@ type Config struct {
 	GatewayHealthCollection string
 	// GatewayHealthStaleAge is a Go duration; a report received longer ago is marked stale.
 	GatewayHealthStaleAge string
+
+	// Connection quality thresholds. A device flaps if it changes state more than
+	// ConnectionQualityFlapMaxChanges times within ConnectionQualityFlapWindow (Go duration).
+	// Its outages are daytime-only if at least ConnectionQualityDaytimeShare of them, and at least
+	// ConnectionQualityDaytimeMinOutages, start within ConnectionQualityWorkHours ("6-18": from 6:00
+	// inclusive to 18:00 exclusive) in ConnectionQualityTimezone (IANA name, empty: the service's local time).
+	ConnectionQualityFlapMaxChanges    int64
+	ConnectionQualityFlapWindow        string
+	ConnectionQualityWorkHours         string
+	ConnectionQualityDaytimeShare      float64
+	ConnectionQualityDaytimeMinOutages int64
+	ConnectionQualityTimezone          string
 
 	ServerPort       string
 	PermissionsV2Url string
@@ -85,6 +106,12 @@ func Load(location string) (config Config, err error) {
 
 		GatewayHealthCollection: "gatewayhealth",
 		GatewayHealthStaleAge:   DefaultGatewayHealthStaleAge,
+
+		ConnectionQualityFlapMaxChanges:    DefaultConnectionQualityFlapMaxChanges,
+		ConnectionQualityFlapWindow:        DefaultConnectionQualityFlapWindow,
+		ConnectionQualityWorkHours:         DefaultConnectionQualityWorkHours,
+		ConnectionQualityDaytimeShare:      DefaultConnectionQualityDaytimeShare,
+		ConnectionQualityDaytimeMinOutages: DefaultConnectionQualityDaytimeMin,
 	}
 	decoder := json.NewDecoder(file)
 	err = decoder.Decode(&config)

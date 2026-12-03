@@ -1,4 +1,146 @@
 definitions:
+  model.ConnectionQuality:
+    properties:
+      changes:
+        description: State changes within the period. The first entry of a device
+          without earlier entry is no change.
+        type: integer
+      connected_at_end:
+        description: State at the end of the period, null if unknown.
+        type: boolean
+      daytime_only:
+        type: boolean
+      daytime_outages:
+        description: Outages within working time.
+        type: integer
+      daytime_share:
+        description: Share of outages within working time, 0 without outages.
+        type: number
+      flapping:
+        type: boolean
+      flapping_max_changes_in_window:
+        description: Most changes found within any one window.
+        type: integer
+      id:
+        type: string
+      last_change:
+        description: Time of the last change within the period, null if none.
+        type: string
+      no_data:
+        description: No history entry at or before the end of the period, e.g. a device
+          that never reported. All other values are then zero.
+        type: boolean
+      outages:
+        description: Changes to disconnected.
+        type: integer
+    type: object
+  model.ConnectionQualityQuery:
+    properties:
+      ids:
+        description: IDs for witch states are to be retrieved.
+        items:
+          type: string
+        type: array
+      since:
+        description: Start of the period, inclusive (RFC 3339).
+        type: string
+      until:
+        description: End of the period, exclusive (RFC 3339).
+        type: string
+    type: object
+  model.ConnectionQualityResult:
+    properties:
+      devices:
+        description: Sorted by id; every requested device the caller may access is
+          included.
+        items:
+          $ref: '#/definitions/model.ConnectionQuality'
+        type: array
+      since:
+        type: string
+      thresholds:
+        $ref: '#/definitions/model.ConnectionQualityThresholds'
+      timezone:
+        description: Timezone the working time refers to. Without configuration it
+          is the zone of the service, in a container mostly UTC.
+        type: string
+      until:
+        type: string
+    type: object
+  model.ConnectionQualityThresholds:
+    properties:
+      daytime_min_outages:
+        description: Minimal number of outages for daytime_only.
+        type: integer
+      daytime_share:
+        description: Minimal share of outages within working time for daytime_only.
+        type: number
+      flap_max_changes:
+        description: Flapping means more changes than this within the window.
+        type: integer
+      flap_window_seconds:
+        description: Length of the flapping window.
+        type: integer
+      work_hours_end:
+        description: End hour of the working time, exclusive.
+        type: integer
+      work_hours_start:
+        description: First hour of the working time, inclusive, local to the timezone.
+        type: integer
+    type: object
+  model.Duration:
+    enum:
+    - -9223372036854775808
+    - 9223372036854775807
+    - 1
+    - 1000
+    - 1000000
+    - 1000000000
+    - 60000000000
+    - 3600000000000
+    - -9223372036854775808
+    - 9223372036854775807
+    - 1
+    - 1000
+    - 1000000
+    - 1000000000
+    - 60000000000
+    - 3600000000000
+    - -9223372036854775808
+    - 9223372036854775807
+    - 1
+    - 1000
+    - 1000000
+    - 1000000000
+    - 60000000000
+    - 3600000000000
+    format: int64
+    type: integer
+    x-enum-varnames:
+    - minDuration
+    - maxDuration
+    - Nanosecond
+    - Microsecond
+    - Millisecond
+    - Second
+    - Minute
+    - Hour
+    - minDuration
+    - maxDuration
+    - Nanosecond
+    - Microsecond
+    - Millisecond
+    - Second
+    - Minute
+    - Hour
+    - minDuration
+    - maxDuration
+    - Nanosecond
+    - Microsecond
+    - Millisecond
+    - Second
+    - Minute
+    - Hour
   model.GatewayHealth:
     properties:
       hub_id:
@@ -77,6 +219,25 @@ definitions:
         type: array
     type: object
   model.QueryHistorical:
+    properties:
+      ids:
+        description: IDs for witch states are to be retrieved.
+        items:
+          type: string
+        type: array
+      range:
+        allOf:
+        - $ref: '#/definitions/model.Duration'
+        description: Time range e.g. 24h, valid units are "ns", "us" (or "µs"), "ms",
+          "s", "m", "h".
+      since:
+        description: Timestamp in RFC 3339 format, can be combined with 'range' or
+          'until'.
+        type: string
+      until:
+        description: Timestamp in RFC 3339 format, can be combined with 'range' or
+          'since'.
+        type: string
     type: object
   model.QueryWithAttributeFilter:
     properties:
@@ -128,6 +289,14 @@ definitions:
       key:
         type: string
       origin:
+        type: string
+      valid_from:
+        description: |-
+          ValidFrom and ValidUntil are only interpreted on the attributes of a graph, its nodes and its edges.
+          They bound the attribute to [ValidFrom, ValidUntil), nil means unbounded on that side.
+          Every other owner of attributes (devices, device types, things, ...) ignores them and does not write them.
+        type: string
+      valid_until:
         type: string
       value:
         type: string
@@ -488,6 +657,43 @@ paths:
       security:
       - Bearer: []
       summary: Get historical gateway states
+      tags:
+      - Historical states
+  /historical/query/connection-quality:
+    post:
+      consumes:
+      - application/json
+      description: 'Evaluate the connection history of devices within the period [since,
+        until): number of state changes, flapping and whether outages occur only during
+        working time. Devices the caller may not access are omitted. A device without
+        any history entry is not omitted but returned with no_data=true. The thresholds
+        and the timezone the working time refers to are part of the response. Without
+        configuration that is the zone of the service, in a container mostly UTC.'
+      parameters:
+      - description: query object
+        in: body
+        name: query
+        required: true
+        schema:
+          $ref: '#/definitions/model.ConnectionQualityQuery'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: connection quality
+          schema:
+            $ref: '#/definitions/model.ConnectionQualityResult'
+        "400":
+          description: error message
+          schema:
+            type: string
+        "500":
+          description: error message
+          schema:
+            type: string
+      security:
+      - Bearer: []
+      summary: Query connection quality of devices
       tags:
       - Historical states
   /historical/query/list:

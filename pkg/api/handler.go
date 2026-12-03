@@ -654,8 +654,7 @@ func PostQueryHistoricalStatesMapOriginal(ctrl *controller.Controller, dr device
 	}
 }
 
-//go:generate go install github.com/swaggo/swag/cmd/swag@latest
-//go:generate swag init -o ../../docs --parseDependency -d .. -g api/api.go
+//go:generate go tool swag init -o ../../docs --parseDependency -d .. -g api/api.go
 func GetSwaggerDoc(_ *controller.Controller, _ deviceRepo.Interface) (string, string, httprouter.Handle) {
 	return http.MethodGet, "/doc", func(writer http.ResponseWriter, request *http.Request, params httprouter.Params) {
 		writer.Header().Set("Content-Type", "application/json; charset=utf-8")

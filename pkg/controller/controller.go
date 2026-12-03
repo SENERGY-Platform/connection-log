@@ -15,6 +15,7 @@ type Controller struct {
 	pg     *pgxpool.Pool
 
 	gatewayHealthStaleAge time.Duration
+	quality               qualityThresholds
 }
 
 func New(config configuration.Config) (ctrl *Controller, err error) {
@@ -22,6 +23,10 @@ func New(config configuration.Config) (ctrl *Controller, err error) {
 		return nil, err
 	}
 	staleAge, err := gatewayHealthStaleAge(config)
+	if err != nil {
+		return nil, err
+	}
+	quality, err := newQualityThresholds(config)
 	if err != nil {
 		return nil, err
 	}
@@ -42,6 +47,7 @@ func New(config configuration.Config) (ctrl *Controller, err error) {
 		config: config,
 
 		gatewayHealthStaleAge: staleAge,
+		quality:               quality,
 	}, nil
 }
 

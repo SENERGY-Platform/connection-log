@@ -44,6 +44,9 @@ func validateConfig(config configuration.Config) error {
 	if _, err := gatewayHealthStaleAge(config); err != nil {
 		return err
 	}
+	if _, err := newQualityThresholds(config); err != nil {
+		return err
+	}
 	return nil
 }
 
